@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Mac
+.DS_Store
+
+# IDE
+.vscode/
+
+# Model files (avoid uploading large files)
+*.h5
+*.keras
+*.pth
+*.pt
+*.onnx
+
+# Cache
+.cache/

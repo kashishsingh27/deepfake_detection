@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+backend/.venv/
+
+# Environment variables
+.env
+
+# Mac
+.DS_Store
+
+# Cache and testing
+.pytest_cache/
+.cache/
+
+# IDE
+.vscode/
+# Processed training images
+deepguard_model_artifacts/processed_faces/

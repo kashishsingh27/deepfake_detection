@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepGuard – AI Deepfake Detector</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <circle cx="12" cy="11" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">DeepGuard</h1>
+          <p class="brand-subtitle">EfficientNetB0 • MTCNN</p>
+        </div>
+      </div>
+
+      <button id="refreshHealthBtn" class="health-pill health-checking" title="Click to re-check backend health">
+        <span class="health-dot"></span>
+        <span id="healthText">Checking...</span>
+      </button>
+    </header>
+
+    <main class="main">
+      <!-- Idle State -->
+      <section id="idleState" class="card state-card">
+        <div class="idle-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="9" cy="10" r="2"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <h2 class="state-title">Ready to Scan</h2>
+        <p class="state-desc">
+          Right-click any face image on a webpage and choose
+          <strong>"Analyze with DeepGuard"</strong>, or upload an image below.
+        </p>
+      </section>
+
+      <!-- Loading State -->
+      <section id="loadingState" class="card state-card hidden">
+        <div class="scanner-ring">
+          <div class="scanner-core"></div>
+        </div>
+        <h2 class="state-title">Analyzing Image</h2>
+        <p class="state-desc">Detecting face with MTCNN and running EfficientNetB0 inference...</p>
+      </section>
+
+      <!-- Result State (REAL / FAKE) -->
+      <section id="resultState" class="card hidden">
+        <div class="result-top">
+          <div id="previewWrapper" class="preview-wrapper hidden">
+            <img id="previewImage" alt="Analyzed image" />
+          </div>
+          <div class="verdict-block">
+            <span class="verdict-caption">DETECTION VERDICT</span>
+            <div id="verdictBadge" class="verdict-badge">LIKELY REAL</div>
+            <div class="confidence-row">
+              Confidence: <strong id="confidenceValue">0.0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="probs">
+          <div class="prob-item">
+            <div class="prob-header">
+              <span class="prob-label real-text">REAL Probability</span>
+              <span id="realProbText" class="prob-value">0.0%</span>
+            </div>
+            <div class="prob-track">
+              <div id="realProbBar" class="prob-fill real-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="prob-item">
+            <div class="prob-header">
+              <span class="prob-label fake-text">FAKE Probability</span>
+              <span id="fakeProbText" class="prob-value">0.0%</span>
+            </div>
+            <div class="prob-track">
+              <div id="fakeProbBar" class="prob-fill fake-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="facesMeta" class="meta-line"></div>
+      </section>
+
+      <!-- No Face Found State -->
+      <section id="noFaceState" class="card state-card no-face-card hidden">
+        <div class="status-badge amber-badge">NO FACE FOUND</div>
+        <p id="noFaceMessage" class="state-desc">
+          No qualifying face was detected in this image.
+        </p>
+      </section>
+
+      <!-- Error State -->
+      <section id="errorState" class="card state-card error-card hidden">
+        <div class="status-badge red-badge">ANALYSIS ERROR</div>
+        <p id="errorMessage" class="state-desc"></p>
+      </section>
+
+      <!-- Manual Upload Fallback -->
+      <section class="upload-bar">
+        <label for="fileInput" class="upload-btn">
+          Upload Local Image
+        </label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <button id="clearBtn" class="clear-btn hidden">Clear</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="backendUrlLabel">Backend: http://127.0.0.1:8000</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+    "class_mapping": {
+        "fake": 0,
+        "real": 1
+    },
+    "positive_class": "real",
+    "threshold": 0.5,
+    "image_size": [
+        224,
+        224
+    ],
+    "face_detector": "MTCNN",
+    "minimum_detection_confidence": 0.9,
+    "minimum_face_side": 60,
+    "padding_fraction": 0.2,
+    "efficientnet": "EfficientNetB0",
+    "input_range": "0_to_255"
+}
