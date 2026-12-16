@@ -1,5 +1,6 @@
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
 
+// Get popup elements
 const elements = {
   refreshHealthBtn: document.getElementById("refreshHealthBtn"),
   healthText: document.getElementById("healthText"),
@@ -24,10 +25,12 @@ const elements = {
   backendUrlLabel: document.getElementById("backendUrlLabel")
 };
 
+// Get saved backend URL
 async function getBackendUrl() {
   const stored = await chrome.storage.local.get(["backendUrl"]);
   return stored.backendUrl || DEFAULT_BACKEND_URL;
 }
+
 
 function setHealthBadge(state, text) {
   elements.refreshHealthBtn.classList.remove(
@@ -38,7 +41,7 @@ function setHealthBadge(state, text) {
   elements.refreshHealthBtn.classList.add(state);
   elements.healthText.textContent = text;
 }
-
+// Update backend connection status
 async function checkBackendHealth() {
   const backendUrl = await getBackendUrl();
   elements.backendUrlLabel.textContent = `Backend: ${backendUrl}`;
