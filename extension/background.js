@@ -16,6 +16,7 @@ async function getBackendUrl() {
   return stored.backendUrl || DEFAULT_BACKEND_URL;
 }
 
+// Save analysis result in storage
 async function setAnalysisState(state) {
   await chrome.storage.local.set({
     deepguardState: {
@@ -24,7 +25,7 @@ async function setAnalysisState(state) {
     }
   });
 }
-
+// Update extension badge
 function updateBadge(text, color) {
   chrome.action.setBadgeText({ text });
   if (color) {
@@ -32,6 +33,7 @@ function updateBadge(text, color) {
   }
 }
 
+// Send message to active tab
 async function notifyTab(tabId, payload) {
   if (!tabId || tabId < 0) return;
   try {
@@ -41,6 +43,7 @@ async function notifyTab(tabId, payload) {
   }
 }
 
+// Fetch image from its URL
 async function fetchImageBlobFromWorker(srcUrl) {
   const response = await fetch(srcUrl, {
     credentials: "include"
@@ -54,7 +57,7 @@ async function fetchImageBlobFromWorker(srcUrl) {
   }
   return blob;
 }
-
+// Capture image through content script
 async function captureImageFromContentScript(tabId, srcUrl) {
   if (!tabId || tabId < 0) {
     throw new Error("No active tab available for image capture.");
@@ -73,6 +76,7 @@ async function captureImageFromContentScript(tabId, srcUrl) {
   return await res.blob();
 }
 
+// Retrieve image using available method
 async function obtainImageBlob(tabId, srcUrl) {
   if (!srcUrl) {
     throw new Error("No image URL was provided by the browser.");
