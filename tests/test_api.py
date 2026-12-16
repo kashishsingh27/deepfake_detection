@@ -12,23 +12,24 @@ from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_DIR = PROJECT_ROOT / "backend"
+# Add backend path
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.main import create_app
 
-
+# Load test images
 REAL_DIR = PROJECT_ROOT / "deepguard_model_artifacts" / "processed_faces" / "test" / "real"
 FAKE_DIR = PROJECT_ROOT / "deepguard_model_artifacts" / "processed_faces" / "test" / "fake"
 
-
+# Reusable API test client
 @pytest.fixture(scope="module")
 def client():
     app = create_app()
     with TestClient(app) as test_client:
         yield test_client
 
-
+# Find an image with a detectable face
 def _get_detectable_sample(client: TestClient, directory: Path) -> bytes:
     for path in sorted(directory.glob("*.jpg"))[:30]:
         img_bytes = path.read_bytes()
@@ -40,7 +41,7 @@ def _get_detectable_sample(client: TestClient, directory: Path) -> bytes:
             return img_bytes
     raise RuntimeError(f"No detectable sample found in {directory}")
 
-
+# Check API and model status
 def test_health_endpoint(client: TestClient) -> None:
     response = client.get("/health")
     assert response.status_code == 200
@@ -50,7 +51,7 @@ def test_health_endpoint(client: TestClient) -> None:
     assert data["model_name"] == "deepguard_efficientnetb0.keras"
     assert data["face_detector"] == "MTCNN"
 
-
+# Test real image prediction
 def test_predict_real_image(client: TestClient) -> None:
     img_bytes = _get_detectable_sample(client, REAL_DIR)
     response = client.post(
@@ -64,7 +65,7 @@ def test_predict_real_image(client: TestClient) -> None:
     assert 0.5 <= data["real_probability"] <= 1.0
     assert pytest.approx(data["real_probability"] + data["fake_probability"], abs=1e-4) == 1.0
 
-
+# Test fake image prediction
 def test_predict_fake_image(client: TestClient) -> None:
     img_bytes = _get_detectable_sample(client, FAKE_DIR)
     response = client.post(
@@ -79,6 +80,7 @@ def test_predict_fake_image(client: TestClient) -> None:
     assert pytest.approx(data["real_probability"] + data["fake_probability"], abs=1e-4) == 1.0
 
 
+# Test image without a detectable face
 def test_predict_no_face_found(client: TestClient) -> None:
     blank = Image.new("RGB", (300, 300), color=(15, 23, 42))
     buf = io.BytesIO()
@@ -93,7 +95,7 @@ def test_predict_no_face_found(client: TestClient) -> None:
     assert data["status"] == "NO_FACE_FOUND"
     assert data["prediction"] == "NO_FACE_FOUND"
 
-
+# Test corrupted image handling
 def test_predict_invalid_image_returns_400(client: TestClient) -> None:
     response = client.post(
         "/predict",
@@ -102,7 +104,7 @@ def test_predict_invalid_image_returns_400(client: TestClient) -> None:
     assert response.status_code == 400
     assert "Invalid or corrupted image" in response.json()["detail"]
 
-
+# Test rejection of non-image files
 def test_predict_non_image_content_type_returns_400(client: TestClient) -> None:
     response = client.post(
         "/predict",
